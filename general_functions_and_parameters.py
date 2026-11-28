@@ -1,9 +1,13 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from scipy.optimize import least_squares
+from matplotlib.colors import ListedColormap, BoundaryNorm
+from matplotlib.patches import Patch
+from scipy.optimize import least_squares,root
 from scipy.linalg import eigh,expm
 from itertools import combinations_with_replacement
 from pathlib import Path
+import time
+from datetime import timedelta
 import h5py
 import os
 
@@ -14,11 +18,15 @@ K = np.array([[2e4, -1e4], [-1e4, 2e4]])
 k4 = 6.7e5
 k3 = 3.3e6
 
-def f_nl(q, q_dot):
+def F_nl(q, q_dot):
     F = np.zeros_like(q)
     F[:, 0] = k4 * q[:, 0]**4
     F[:, 1] = k3 * q[:, 1]**3
     return F
+
+def f_nl(q, q_dot):
+    return [k4 * q[0]**4,k3 * q[1]**3]
+
 
 def loadmat(filename):
 
@@ -97,3 +105,30 @@ def rms(values):
     rms = float(rms)     
 
     return rms
+
+def poincare_error(q, qdot, q_prev, qdot_prev, omega):
+    return np.sqrt(np.sum((q-q_prev)**2 + (qdot-qdot_prev)**2/omega**2))
+
+def newmark_step(q, qdot, qddot, t, dt, f, beta=0.25, gamma=0.5):
+    q = np.array(q, dtype=float)
+    qdot = np.array(qdot, dtype=float)
+    qddot = np.array(qddot, dtype=float)
+
+    q_pred = q + dt*qdot + dt**2*(0.5-beta)*qddot
+    qdot_pred = qdot + dt*(1-gamma)*qddot
+
+    def residual(a):
+        q_new = q_pred + beta*dt**2*a
+        qdot_new = qdot_pred + gamma*dt*a
+        return M@a + C@qdot_new + K@q_new + f_nl(q_new, qdot_new) - f(t+dt)
+
+    sol = root(residual, qddot)
+
+    if not sol.success:
+        raise RuntimeError(sol.message)
+
+    qddot_new = sol.x
+    qdot_new = qdot_pred + gamma*dt*qddot_new
+    q_new = q_pred + beta*dt**2*qddot_new
+
+    return q_new, qdot_new, qddot_new

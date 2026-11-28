@@ -443,8 +443,7 @@ def compute_basin(F0, f, signals_dir,n_steps = 25, res = 100):
     np.savez_compressed(
         Path(signals_dir) / f"basin_of_attraction_{f}.npz",
         branch=branch, q1s=q1s, q2s=q2s, F0=F0, f=f,
-        solutions=solutions, dt=dt, tol=tol,
-    )
+        solutions=solutions, dt=dt)
 
 """
 PLOTS

@@ -19,13 +19,10 @@ signals_path = project_dir.parent / "Signals"
 
 do_Q2 = False
 do_Q3 = False
-do_compute_basin = True
+do_compute_basin = False
 
 def main():
     set_plot_params(20)
-
-    
-   
 
     if do_Q2 :
         t, q, q_dot, q_ddot, f_ext= loadmat(signals_path / "G7_exp2_1.mat")
@@ -83,11 +80,11 @@ def main():
     
     F0 = 100
     # Q3e : basin of attraction
-    basin_frequencies = [29.5] #19
+    basin_frequencies = [19,29.5]
     for basin_frequency in basin_frequencies:
         if do_compute_basin :
-            Q3.compute_basin(F0, basin_frequency , signals_path)
-        Q3.plot_basin(basin_frequency, figure_dir_Q3, signals_path)
+            Q3.compute_basin(F0, basin_frequency , signals_path,res = 100)
+    Q3.plot_basin(basin_frequency, figure_dir_Q3, signals_path)
 
     return 
 

@@ -328,7 +328,7 @@ def nnm_pseudo_arclength(mode, A0=0.0005, Amax=0.25,
 #--------------------------------
 
 
-def check_branch(q1, q2,F0,omega,solutions,n_steps = 25,n_periods = 200,tol = 1e-3, verbose=False):
+def check_branch(q1, q2,F0,omega,solutions,n_steps = 50,n_periods = 200,tol = 1e-3, verbose=False):
 
     T = 2*np.pi/omega
     dt = T/n_steps
@@ -384,7 +384,7 @@ def check_branch(q1, q2,F0,omega,solutions,n_steps = 25,n_periods = 200,tol = 1e
 
     return 0
 
-def compute_basin(F0, f, signals_dir,n_steps = 25, res = 100):
+def compute_basin(F0, f, signals_dir,n_steps = 25, res = 50):
 
     # --------------------------------
     # HBM solutions
@@ -511,7 +511,7 @@ def plot_NNM(F0,figure_dir):
 
     plt.axhline(1, color='black', linestyle='--',label='LNM 1',alpha = 0.6)
     plt.axhline(-1, color='black', linestyle='-.',label='LNM 2',alpha = 0.6)
-    plt.xlabel(r'Initial displacement q1 (m)')
+    plt.xlabel(r'Amplitude q1 (m)')
     plt.ylabel(r'$A_1/A_2$')
     plt.legend()
     savefig("mode_shapes.pdf",figure_dir)

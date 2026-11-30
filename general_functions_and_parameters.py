@@ -27,7 +27,6 @@ def F_nl(q, q_dot):
 def f_nl(q, q_dot):
     return [k4 * q[0]**4,k3 * q[1]**3]
 
-
 def loadmat(filename):
 
     with h5py.File(filename, "r") as file:
@@ -89,7 +88,6 @@ def plot_signal(t, q, q_dot, q_ddot, f_ext, figure_dir):
     plt.ylabel("Displacement [m]", fontsize=20)
     plt.xticks(fontsize=18)
     plt.yticks(fontsize=18)
-
     plt.legend(fontsize=18)
     savefig("signal_DOF2.pdf",figure_dir)
      
